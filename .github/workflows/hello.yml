@@ -1,0 +1,38 @@
+name: Build Go Hello
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21.13"
+
+      - name: Create hello.go
+        run: |
+          cat > hello.go << 'EOF'
+          package main
+
+          import "fmt"
+
+          func main() {
+              fmt.Println("Hello from Go!")
+          }
+          EOF
+
+      - name: Build
+        run: |
+          CGO_ENABLED=0 \
+          GOOS=linux \
+          GOARCH=mipsle \
+          GOMIPS=softfloat \
+          go build -trimpath -ldflags="-s -w" -o hello hello.go
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hello-mipsle
+          path: hello
