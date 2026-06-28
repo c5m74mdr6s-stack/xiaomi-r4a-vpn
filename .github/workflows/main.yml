@@ -1,0 +1,38 @@
+name: Build Test Binary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install compiler
+        run: |
+          sudo apt update
+          sudo apt install -y gcc-mipsel-linux-gnu
+
+      - name: Create test program
+        run: |
+          cat > hello.c << 'EOF'
+          #include <stdio.h>
+
+          int main() {
+              printf("Hello RTL8197F!\n");
+              return 0;
+          }
+          EOF
+
+      - name: Build
+        run: |
+          mipsel-linux-gnu-gcc -static -o hello hello.c
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-mips
+          path: hello
